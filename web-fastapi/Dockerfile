@@ -11,6 +11,8 @@ RUN pip --python /venv/bin/python install --no-cache-dir --disable-pip-version-c
 
 # --- runtime stage: the venv and the app, nothing else ---
 FROM python:3.12.16-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+# OS security fixes the base image does not have yet (AGENTS.md section 2, rule 6).
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && find /var/lib/apt/lists -mindepth 1 -delete
 # No package manager at runtime: remove pip and the ensurepip wheel it could be
 # reinstalled from, so the running image has no installer.
 RUN python -m pip uninstall --yes --no-cache-dir pip \

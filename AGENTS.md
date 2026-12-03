@@ -72,6 +72,9 @@ Security by default (keep these when you change the example):
 
 6. Base images pinned by tag **and** digest: `FROM python:3.12.16-slim@sha256:...`. Get a
    digest with `docker buildx imagetools inspect <image:tag>`.
+   A Debian-based final stage starts with
+   `RUN apt-get update && apt-get upgrade -y --no-install-recommends && find /var/lib/apt/lists -mindepth 1 -delete`, so OS
+   security fixes that the base image does not have yet are in.
 7. Multi-stage build. The final stage holds the runtime, the dependencies and the app only:
    no compilers, no pip/npm caches, no package managers, no tests, no `.env`.
 8. Locked dependencies with integrity checks. Python: edit `requirements.in`, regenerate
