@@ -88,12 +88,19 @@ Security by default (keep these when you change the example):
 12. Keep `.dockerignore` excluding `.env*`, keys, `node_modules`, `.next`, `__pycache__`,
     `.venv`. Never commit secrets.
 
-Check before deploying (from the repo root):
+Check before every deploy (from the repo root):
 
 ```bash
 docker build --platform linux/amd64 -t my-app ./web-fastapi
-scripts/smoke-test.sh web-fastapi my-app    # read-only FS, --cap-drop ALL, user 1000
+scripts/smoke-test.sh web-fastapi my-app    # read-only FS, --cap-drop ALL, user 1000, then the scan
 ```
+
+The smoke test ends with `scripts/scan-image.sh`, which runs
+`trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 <image>`: a High or Critical
+vulnerability that has a fix fails it, and you do not deploy until a newer base digest or the
+fixed dependency clears it. Tell the user about findings with no fix yet. If Trivy is missing or
+cannot scan (no vulnerability database, no Docker), it fails with exit 2: not scanned. Set
+`SKIP_IMAGE_SCAN=1` only when the user agrees to deploy unscanned; it never skips a scan that ran.
 
 ## 3. DEPLOY
 
@@ -190,7 +197,7 @@ server): the page renders, and the console shows no errors and no CSP violations
 ### Before you say done
 
 - [ ] The DESIGN answers are written down, including what does not fit or is unavailable.
-- [ ] The image passes `scripts/smoke-test.sh`-style checks: read-only FS, user 1000.
+- [ ] The image passes `scripts/smoke-test.sh`-style checks: read-only FS, user 1000, and the scan.
 - [ ] `GET /` on the live URL returns 200; the main user flow works end to end.
 - [ ] Logs show no errors and contain no secrets or connection strings.
 - [ ] Every secret is a Guidal secret, linked to the service; none is in git or the image.
