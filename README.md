@@ -31,7 +31,11 @@ Every example is built and tested in CI the way Guidal runs it, or stricter:
   parameterised SQL, structured logs without secrets;
 - a Trivy scan that fails on fixable HIGH or CRITICAL vulnerabilities.
 
-`scripts/smoke-test.sh <example> <image>` runs the same checks locally.
+`scripts/smoke-test.sh <example> <image>` runs the same checks locally, ending with the scan
+(`scripts/scan-image.sh`; needs [Trivy](https://trivy.dev/docs/latest/getting-started/installation/)).
+CI also runs monthly, so a new vulnerability in an unchanged base image is caught; a failed
+monthly run opens an issue. GitHub pauses scheduled runs after 60 days without a commit:
+merging Dependabot's monthly PR keeps it running.
 
 ## Updating a pinned base image
 
@@ -40,7 +44,8 @@ docker buildx imagetools inspect python:<new-tag>   # copy the top-level "Digest
 ```
 
 Replace both `FROM` lines of the Dockerfile with `python:<new-tag>@sha256:<digest>`, then run
-the smoke test. The same applies to `node:` images.
+the smoke test. The same applies to `node:` images. Dependabot opens one grouped PR a month
+that does this for every example.
 
 ## What the platform expects
 

@@ -1,0 +1,23 @@
+# Base images: one grouped PR a month that moves every example's pinned tag and digest
+# (no Python minor or major jumps, no Node major jumps); CI builds, smoke-tests and scans each one before it can merge.
+version: 2
+updates:
+  - package-ecosystem: docker
+    directories:
+      - /web-nextjs
+      - /web-fastapi
+      - /web-postgres
+      - /worker-python
+      - /cron-python
+    schedule:
+      interval: monthly
+    # A language version jump (python 3.12 -> 3.13, node 22 -> 24) is its own deliberate change,
+    # not bundled with security patches.
+    ignore:
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "python"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+    groups:
+      base-images:
+        patterns: ["*"]
