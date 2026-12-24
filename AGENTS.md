@@ -72,9 +72,9 @@ Security by default (keep these when you change the example):
 
 6. Base images pinned by tag **and** digest: `FROM python:3.12.16-slim@sha256:...`. Get a
    digest with `docker buildx imagetools inspect <image:tag>`.
-   A Debian-based final stage starts with
-   `RUN apt-get update && apt-get upgrade -y --no-install-recommends && find /var/lib/apt/lists -mindepth 1 -delete`, so OS
-   security fixes that the base image does not have yet are in.
+   OS security fixes come from a newer digest of the same tag. Never run `apt-get upgrade`
+   (or `apk upgrade`) in the Dockerfile: replacing system libraries inside a build can stop
+   Guidal's build sandbox, and the build then fails with exit 128.
 7. Multi-stage build. The final stage holds the runtime, the dependencies and the app only:
    no compilers, no pip/npm caches, no package managers, no tests, no `.env`.
 8. Locked dependencies with integrity checks. Python: edit `requirements.in`, regenerate
@@ -222,5 +222,6 @@ server): the page renders, and the console shows no errors and no CSP violations
 | `npm ci` fails | `package-lock.json` out of date | `npm install`, commit the lockfile |
 | `/notes` 503 "database unreachable" or "not ready yet" | Database starting, not linked, or TLS refused | `guidal db get app-db`; check the link; keep the default `sslmode` |
 | Worker loses work on deploy | A unit of work is long or not idempotent | Short, idempotent units |
+| Build fails with exit 128 during `apt-get upgrade` | Replacing system libraries stops the build sandbox | Delete the upgrade line; take OS fixes from a newer digest of the base image |
 | `exec format error` | Image built on ARM | Let Guidal build it, or `--platform linux/amd64` |
 | Out of memory (exit 137) | Over 512Mi | Smaller runtime, or `guidal services update <service-id> --memory 1Gi` |

@@ -31,6 +31,10 @@ jobs:
           pipx run --spec ruff==0.16.10 ruff check .
           pipx run --spec ruff==0.16.10 ruff format --check .
           shellcheck scripts/*.sh
+      # Replacing system libraries inside a build can stop Guidal's build sandbox (AGENTS.md rule 6).
+      - name: No in-place OS upgrade in a Dockerfile
+        run: |
+          if grep -nE '^[^#]*(apt(-get)?|apk)[^#]*upgrade' */Dockerfile; then exit 1; fi
       - name: scan-image.sh tests (stub trivy)
         run: scripts/test-scan-image.sh
 
