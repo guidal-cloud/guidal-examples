@@ -7,7 +7,7 @@ endpoint at `/api/health`. Both return HTTP 200.
 - User: `1000` (numeric, so the pod runs hardened)
 - Files: `app/` (pages and routes), `next.config.mjs` (standalone output and security
   headers), `package.json` + `package-lock.json` (exact versions), `.npmrc` (install scripts
-  off), `public/`, `Dockerfile`, `.dockerignore`
+  off on your machine; not uploaded), `public/`, `Dockerfile`, `.dockerignore`
 
 ## Deploy with the CLI
 
@@ -56,8 +56,9 @@ configuration at runtime (server components, route handlers) from `guidal env se
   files are owned by root and the server runs as user 1000 with a read-only root filesystem.
 - **Keep:** `output: "standalone"`; `poweredByHeader: false`; the `headers()` block (CSP,
   `nosniff`, frame denial, `Referrer-Policy`, `Permissions-Policy`, HSTS); no browser source
-  maps; `.npmrc` `ignore-scripts=true` (dependency install scripts are a common supply-chain
-  attack path; Next.js and its native packages ship prebuilt, so nothing breaks).
+  maps; `npm ci --ignore-scripts` in the `Dockerfile` and `ignore-scripts=true` in `.npmrc`
+  (dependency install scripts are a common supply-chain attack path; Next.js and its native
+  packages ship prebuilt, so nothing breaks).
 - **CSP.** Next.js inlines small scripts with the page data, so `script-src` allows
   `'unsafe-inline'`. That is acceptable for pages without user-supplied content. If a page
   renders user content, switch to a nonce-based CSP set in middleware.

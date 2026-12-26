@@ -6,9 +6,9 @@
 FROM node:22.24.0-trixie-slim@sha256:45721e27b64d8e502e2f73c1662ecc4ec1e21da6c750402cbff7b508b4e42298 AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
-COPY package.json package-lock.json .npmrc ./
-# Exact versions and integrity hashes from package-lock.json; install scripts off (.npmrc).
-RUN npm ci --no-audit --no-fund
+COPY package.json package-lock.json ./
+# Exact versions and integrity hashes from package-lock.json; install scripts off.
+RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY . .
 RUN npm run build
 

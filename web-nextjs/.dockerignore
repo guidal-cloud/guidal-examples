@@ -5,3 +5,5 @@ npm-debug.log*
 .env*
 *.pem
 *.key
+# For npm on your machine only: it can hold a registry token, and the build does not need it.
+.npmrc
