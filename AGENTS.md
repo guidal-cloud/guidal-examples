@@ -80,7 +80,8 @@ Security by default (keep these when you change the example):
 8. Locked dependencies with integrity checks. Python: edit `requirements.in`, regenerate
    `requirements.txt` with `uv pip compile --generate-hashes` (command in the file), install
    with `pip install --require-hashes`. Node: `npm ci` from `package-lock.json`, install scripts
-   off (`.npmrc`). Use releases at least two weeks old unless they fix a vulnerability.
+   off (`npm ci --ignore-scripts`). Use releases at least two weeks old unless they fix a
+   vulnerability.
 9. App files owned by root and not writable by the app. The app must run with a read-only root
    filesystem and only `/tmp` writable; point any cache or temp dir at `/tmp`.
 10. Security headers on every response (`nosniff`, frame denial, `Referrer-Policy`, a CSP),
