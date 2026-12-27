@@ -6,7 +6,7 @@
 #   scripts/smoke-test.sh <example-dir> <image>
 #
 # Then scans the image with scripts/scan-image.sh (needs trivy, or SKIP_IMAGE_SCAN=1 when
-# the user agreed to deploy unscanned).
+# it cannot scan here; see scan-image.sh for when to use it).
 #
 # Used by CI and runnable locally (needs docker, curl and trivy). Cleans up after itself.
 set -euo pipefail
