@@ -92,7 +92,8 @@ Security by default (keep these when you change the example):
 12. Keep `.dockerignore` excluding `.env*`, keys, `node_modules`, `.next`, `__pycache__`,
     `.venv`. Never commit secrets.
 
-Check before every deploy (from the repo root):
+Check before a deploy, if Docker works here (from the repo root). Without Docker, skip it: `guidal deploy`
+builds the image on Guidal. Deploy, and tell the user in one line that the image was not scanned.
 
 ```bash
 docker build --platform linux/amd64 -t my-app ./web-fastapi
@@ -103,8 +104,9 @@ The smoke test ends with `scripts/scan-image.sh`, which runs
 `trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 <image>`: a High or Critical
 vulnerability that has a fix fails it, and you do not deploy until a newer base digest or the
 fixed dependency clears it. Tell the user about findings with no fix yet. If Trivy is missing or
-cannot scan (no vulnerability database, no Docker), it fails with exit 2: not scanned. Set
-`SKIP_IMAGE_SCAN=1` only when the user agrees to deploy unscanned; it never skips a scan that ran.
+cannot scan (no vulnerability database, no Docker), it fails with exit 2: not scanned. For a build on Guidal, set
+`SKIP_IMAGE_SCAN=1`, deploy, and say that it was not scanned; for an image you build and push
+yourself, ask the user first. It never skips a scan that ran.
 
 ## 3. DEPLOY
 
